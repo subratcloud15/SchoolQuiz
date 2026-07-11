@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Quizzer 1 - Curriculum Mastery App</title>
+  <meta name="description" content="A premium, clean, and student-friendly interactive mathematics quiz app covering 10 main curriculum areas.">
+  
+  <!-- Preconnect to Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- MathJax for rendering LaTeX math symbols -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="logo-icon">✨</span>
+      <span class="logo-title">Math Quizzer 1</span>
+    </div>
+    <div class="header-actions">
+      <!-- User profile block, visible when logged in -->
+      <div id="user-profile-block" class="user-profile-block" style="display: none;">
+        <span class="user-avatar-icon">👤</span>
+        <div class="user-details">
+          <span class="user-name-label" id="user-name-label">Guest</span>
+          <span class="user-role-badge student" id="user-role-badge">Student</span>
+        </div>
+        <button type="button" class="btn-primary-sm" id="dashboard-toggle-btn" style="display: none; margin-left: 0.5rem; padding: 0.4rem 0.8rem; font-size: 0.75rem;">Dashboard</button>
+        <button type="button" class="btn-secondary-sm" id="logout-btn" style="margin-left: 0.5rem; margin-top: 0; width: auto; padding: 0.4rem 0.8rem; font-size: 0.75rem;">Log Out</button>
+      </div>
+
+      <button class="header-btn" id="home-header-btn" aria-label="Go to Main Menu" title="Go to Main Menu" style="display: none;">
+        <span>🏠</span>
+      </button>
+      <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle Dark Mode" title="Toggle Theme">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+
+    <!-- SCREEN 0: AUTHENTICATION SCREEN -->
+    <section class="screen active" id="auth-screen">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="tab-login-btn">Login</button>
+            <button type="button" class="auth-tab" id="tab-signup-btn">Sign Up</button>
+          </div>
+          
+          <form id="login-form" class="auth-form active">
+            <h2>Welcome Back</h2>
+            <p>Sign in to access your Math & ELA quizzes</p>
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <input type="text" id="login-username" required placeholder="e.g. student, teacher, admin">
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" required placeholder="Password">
+            </div>
+            <div class="error-msg" id="login-error-msg" style="display: none;">Invalid username or password</div>
+            <button type="submit" class="btn-primary" style="margin-top: 1rem;">Sign In</button>
+          </form>
+
+          <form id="signup-form" class="auth-form" style="display: none;">
+            <h2>Create Account</h2>
+            <p>Register as a student or teacher</p>
+            <div class="form-group">
+              <label for="signup-username">Username</label>
+              <input type="text" id="signup-username" required placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+              <label for="signup-password">Password</label>
+              <input type="password" id="signup-password" required placeholder="Choose a password">
+            </div>
+            <div class="form-group">
+              <label for="signup-role">Role</label>
+              <select id="signup-role">
+                <option value="Student">Student</option>
+                <option value="Teacher">Teacher</option>
+              </select>
+            </div>
+            <div class="error-msg" id="signup-error-msg" style="display: none; color: var(--error); font-size: 0.8rem; margin-bottom: 1rem; font-weight: 600;">Username already exists</div>
+            <div class="success-msg" id="signup-success-msg" style="display: none; color: var(--success); font-size: 0.8rem; margin-bottom: 1rem; font-weight: 600;"></div>
+            <button type="submit" class="btn-primary" style="margin-top: 1rem;">Register</button>
+          </form>
+
+          <div class="auth-divider">
+            <button type="button" class="btn-secondary-sm" id="guest-login-btn" style="width: auto; margin-top: 0;">Continue as Guest Student</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subject Switcher Bar -->
+    <nav class="subject-nav-bar" id="subject-nav-bar" style="display: none;">
+      <button type="button" class="subject-tab active" id="subject-math-btn">📐 Math</button>
+      <button type="button" class="subject-tab" id="subject-english-btn">📖 English / ELA</button>
+    </nav>
+
+    <!-- SCREEN 1: SETUP SCREEN -->
+    <section class="screen" id="setup-screen">
+      <div class="hero-section">
+        <h1>Master Your Math Skills</h1>
+        <p>Select your topics and customize your quiz to start learning today!</p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Left Column: Configurations -->
+        <div class="setup-card config-card">
+          <h2>1. Select Topics</h2>
+          <div class="selection-actions">
+            <button type="button" class="btn-text" id="select-all-btn">Select All</button>
+            <span class="divider">|</span>
+            <button type="button" class="btn-text" id="deselect-all-btn">Deselect All</button>
+          </div>
+          
+          <div class="topics-grid" id="topics-checkbox-container">
+            <!-- Dynamically populated checkbox list -->
+          </div>
+          <div class="error-msg" id="topic-error-msg" style="display: none;">Please select at least one topic!</div>
+        </div>
+
+        <!-- Right Column: Settings & History -->
+        <div class="setup-sidebar">
+          
+          <div class="setup-card settings-card">
+            <h2>2. Quiz Settings</h2>
+            
+            <div class="setting-group">
+              <div class="setting-label-row">
+                <label for="question-count-input">Number of Questions</label>
+                <input type="number" id="question-count-input" class="qty-input" min="1" max="100" value="10">
+              </div>
+              <div class="slider-container">
+                <input type="range" id="question-count-slider" class="qty-slider" min="1" max="100" value="10">
+              </div>
+            </div>
+
+            <div class="setting-group" style="margin-top: 1rem; margin-bottom: 1.25rem;">
+              <label for="quiz-difficulty-select" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text);">Quiz Difficulty</label>
+              <select id="quiz-difficulty-select" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+                <option value="Simple">Simple</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Complex">Complex</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn-primary start-btn" id="start-quiz-btn" style="margin-top: 0;">Start Quiz ➔</button>
+          </div>
+
+          <!-- Score History -->
+          <div class="setup-card history-card" id="history-card" style="display: none;">
+            <h2>Recent Attempts</h2>
+            <div class="history-list-wrapper">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Score</th>
+                    <th>Topics</th>
+                    <th>Duration</th>
+                    <th>Date & Time</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE QUIZ PLAYGROUND SCREEN -->
+    <section class="screen" id="quiz-screen">
+      <div class="quiz-header-bar">
+        <div class="progress-indicator">
+          <span class="indicator-text" id="progress-text">Question 1 of 10</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        
+        <div class="quiz-timer">
+          <span class="timer-icon">⏱️</span>
+          <span class="timer-text" id="timer-display">00:00</span>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div class="question-card">
+        <div class="question-meta">
+          <span class="tag-topic" id="tag-topic-display">Geometry</span>
+          <span class="tag-sublesson" id="tag-sublesson-display">Area of circles</span>
+        </div>
+        <div class="question-body" id="question-text-display">
+          What is the area of a circle with a radius of 5 units?
+        </div>
+      </div>
+
+      <!-- Multiple Choice Options -->
+      <div class="options-container" id="options-grid">
+        <!-- Dynamically populated buttons -->
+      </div>
+
+      <!-- Feedback & Step-by-Step Explanation -->
+      <div class="feedback-panel" id="feedback-panel" style="display: none;">
+        <div class="feedback-status" id="feedback-status">
+          <span class="status-icon" id="feedback-status-icon">🎉</span>
+          <span class="status-title" id="feedback-status-title">Correct! Excellent job.</span>
+        </div>
+        
+        <div class="explanation-container">
+          <h3>Step-by-Step Solution</h3>
+          <div class="explanation-text" id="explanation-text">
+            <!-- Dynamically populated LaTeX-friendly math explanation -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Navigation -->
+      <div class="quiz-navigation">
+        <button type="button" class="btn-primary" id="next-btn" style="display: none;">Next Question ➔</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: SCORE SUMMARY SCREEN -->
+    <section class="screen" id="results-screen">
+      <div class="results-container">
+        <!-- Left Side: Grade Badge & Stats -->
+        <div class="results-main-card">
+          <div class="badge-animation-container" id="badge-container">
+            <!-- SVG Badge gets generated here -->
+          </div>
+          
+          <div class="score-summary">
+            <div class="score-fraction" id="score-fraction-display">8 / 10</div>
+            <div class="score-percent" id="score-percent-display">80%</div>
+            <h2 class="grade-message" id="grade-message">Superb Performance!</h2>
+            <div class="completion-time-stamp" id="completion-time-stamp" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem; font-weight: 500;"></div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-val" id="stat-time">02:15</span>
+              <span class="stat-lbl">Time Spent</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-accuracy">80%</span>
+              <span class="stat-lbl">Accuracy</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-avg-speed">13s</span>
+              <span class="stat-lbl">Avg / Question</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-secondary" id="go-setup-btn">Configure New Quiz</button>
+            <button type="button" class="btn-primary" id="retake-btn">Retake Quiz</button>
+          </div>
+        </div>
+
+        <!-- Right Side: Detailed Review of incorrect answers -->
+        <div class="results-review-card">
+          <h2>Question Review</h2>
+          <p class="review-intro" id="review-intro">Let's look at the questions you missed to help you learn!</p>
+          
+          <div class="review-list" id="review-list-container">
+            <!-- Missed question cards -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: TEACHER / ADMIN DASHBOARD -->
+    <section class="screen" id="dashboard-screen">
+      <div class="dashboard-header-row">
+        <h1>Management Dashboard</h1>
+        <button type="button" class="btn-secondary-sm" id="close-dashboard-btn" style="width: auto; margin-top: 0; padding: 0.5rem 1rem;">Back to Setup</button>
+      </div>
+
+      <div class="dashboard-tabs-nav">
+        <button type="button" class="dash-tab active" id="dash-tab-questions">Question Editor</button>
+        <button type="button" class="dash-tab" id="dash-tab-analytics">Student Analytics</button>
+        <button type="button" class="dash-tab" id="dash-tab-users" style="display: none;">User Management</button>
+      </div>
+
+      <!-- PANEL 1: QUESTION EDITOR -->
+      <div class="dashboard-panel active" id="dash-panel-questions">
+        <div class="editor-filters-bar">
+          <div class="filter-group">
+            <label for="filter-subject">Subject</label>
+            <select id="filter-subject">
+              <option value="All">All Subjects</option>
+              <option value="Math">Math</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-topic">Topic</label>
+            <select id="filter-topic">
+              <option value="All">All Topics</option>
+            </select>
+          </div>
+          <div class="filter-group" style="flex: 0 0 130px; min-width: 130px;">
+            <label for="filter-difficulty">Gen Difficulty</label>
+            <select id="filter-difficulty" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+              <option value="Simple">Simple</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Complex">Complex</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary" id="add-question-btn" style="width: auto; padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: auto;">➕ Add New Question</button>
+          <button type="button" class="btn-primary" id="auto-generate-add-btn" style="width: auto; padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: auto; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">✨ Auto-Generate & Add</button>
+        </div>
+
+        <div class="questions-editor-list" id="questions-editor-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PANEL 2: STUDENT ANALYTICS -->
+      <div class="dashboard-panel" id="dash-panel-analytics">
+        <div class="analytics-metrics-grid">
+          <div class="metric-card">
+            <span class="metric-val" id="metric-avg-score">0%</span>
+            <span class="metric-label">Average Score</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val" id="metric-total-quizzes">0</span>
+            <span class="metric-label">Total Quizzes Taken</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val" id="metric-most-missed" style="font-size: 1.1rem; line-height: 1.3;">None</span>
+            <span class="metric-label">Most Missed Topic</span>
+          </div>
+        </div>
+
+        <div class="analytics-history-section" style="margin-top: 2rem;">
+          <div class="analytics-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2>Student Quiz Attempts Log</h2>
+            <button type="button" class="btn-secondary-sm" id="clear-all-history-btn" style="width: auto; margin-top: 0; background: var(--error-bg); border-color: var(--error); color: var(--error);">Clear All History</button>
+          </div>
+          
+          <div class="history-list-wrapper" style="max-height: 400px; overflow-y: auto;">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Subject</th>
+                  <th>Score</th>
+                  <th>Topics Covered</th>
+                  <th>Duration</th>
+                  <th>Date & Time</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: USER MANAGEMENT (ADMIN ONLY) -->
+      <div class="dashboard-panel" id="dash-panel-users">
+        <div class="user-management-grid">
+          <div class="user-creation-card">
+            <h2>Add New User Account</h2>
+            <form id="create-user-form">
+              <div class="form-group">
+                <label for="create-username">Username</label>
+                <input type="text" id="create-username" required placeholder="Username">
+              </div>
+              <div class="form-group">
+                <label for="create-password">Password</label>
+                <input type="password" id="create-password" required placeholder="Password">
+              </div>
+              <div class="form-group">
+                <label for="create-role">User Role</label>
+                <select id="create-role">
+                  <option value="Student">Student</option>
+                  <option value="Teacher">Teacher</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div class="error-msg" id="create-user-error" style="display: none;">Username already exists</div>
+              <button type="submit" class="btn-primary" style="margin-top: 1rem;">Create User</button>
+            </form>
+          </div>
+
+          <div class="user-list-card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Section 1: Pending Approvals -->
+            <div id="pending-approvals-section" style="display: none;">
+              <h2 style="border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem; color: var(--primary); font-size: 1.25rem;">⏳ Pending Teacher Approvals</h2>
+              <div class="user-list-wrapper" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pending-users-table-body">
+                    <!-- Pending teacher requests -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Section 2: Active Accounts -->
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem;">Registered Accounts</h2>
+              <div class="user-list-wrapper" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-table-body">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ADD / EDIT QUESTION MODAL -->
+  <div class="modal-overlay" id="question-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 id="modal-title" style="margin-right: auto; font-size: 1.4rem;">Add New Question</h2>
+        <button type="button" class="btn-primary-sm" id="gemini-suggest-btn" style="margin-right: 1rem; padding: 0.4rem 0.8rem; font-size: 0.75rem; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border: none;">✨ Suggest with Gemini</button>
+        <button type="button" class="close-modal-btn" id="close-modal-btn">✕</button>
+      </div>
+      <!-- Alert/Status notification inside modal -->
+      <div id="gemini-alert" style="display: none; padding: 0.6rem; margin-bottom: 1rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; text-align: center;"></div>
+
+      <form id="question-form">
+        <input type="hidden" id="modal-question-id">
+        <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group" style="flex: 1;">
+            <label for="modal-subject">Subject</label>
+            <select id="modal-subject" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+              <option value="Math">Math</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="modal-grade">Grade Level</label>
+            <select id="modal-grade" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+              <option value="7th Grade">7th Grade</option>
+              <option value="8th Grade">8th Grade</option>
+              <option value="6th Grade">6th Grade</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group" style="flex: 1;">
+            <label for="modal-topic">Topic Group</label>
+            <select id="modal-topic" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="form-group" id="modal-sublesson-group" style="flex: 1;">
+            <label for="modal-sublesson">Sub-Lesson / Concept</label>
+            <select id="modal-sublesson" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="modal-prompt" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Question Prompt / Text Snippet (LaTeX supported for Math)</label>
+          <textarea id="modal-prompt" required rows="3" placeholder="e.g. Evaluate: $2 + 2$ or read the passage below..." style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit; resize: vertical;"></textarea>
+        </div>
+
+        <div class="form-grid-choices" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group">
+            <label for="modal-choice-a" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Option A</label>
+            <input type="text" id="modal-choice-a" required placeholder="Option A value" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+          </div>
+          <div class="form-group">
+            <label for="modal-choice-b" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Option B</label>
+            <input type="text" id="modal-choice-b" required placeholder="Option B value" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+          </div>
+          <div class="form-group">
+            <label for="modal-choice-c" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Option C</label>
+            <input type="text" id="modal-choice-c" required placeholder="Option C value" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+          </div>
+          <div class="form-group">
+            <label for="modal-choice-d" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Option D</label>
+            <input type="text" id="modal-choice-d" required placeholder="Option D value" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit;">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="modal-correct-answer" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Correct Option</label>
+          <select id="modal-correct-answer" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit; cursor: pointer;">
+            <option value="A">Option A</option>
+            <option value="B">Option B</option>
+            <option value="C">Option C</option>
+            <option value="D">Option D</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label for="modal-explanation" style="display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.85rem;">Step-by-Step Solution / Explanation</label>
+          <textarea id="modal-explanation" required rows="3" placeholder="Provide a detailed explanation showing how to solve the problem..." style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); font-family: inherit; resize: vertical;"></textarea>
+        </div>
+
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+          <button type="button" class="btn-secondary" id="cancel-modal-btn" style="width: auto; padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: 0;">Cancel</button>
+          <button type="submit" class="btn-primary" style="width: auto; padding: 0.6rem 1.2rem; font-size: 0.9rem; margin-top: 0;">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
